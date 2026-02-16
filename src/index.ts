@@ -1,15 +1,6 @@
-// concepts
-// _layout.tsx files define the layout of the page, they should contain a <Outlet /> component where child routes are rendered.
-// index.tsx files are dedicated for index routes
-// $ is used to define dynamic routes, for example /blog/$slug will match /blog/hello-world and /blog/another-post
-// _ prefix is used to squish out files and folder, i.e. make it invisible to the route, for example /_legal-pages/privacy-policy will match /privacy-policy 
-// . is used to define virtual folders, for example /users.$id.edit will match /users/123/edit
-// [] is used to escape special characters, for example /make-[$$$]-fast-online will match /make-$$$-fast-online
-// files not ending in .tsx, .jsx, .ts, .js are ignored, allowing you to keep assets and other files in the same folder as your routes.
-
-import { DefineRouteFunction } from "@remix-run/dev/dist/config/routes"
+import { type RouteConfigEntry } from "@react-router/dev/routes";
 import { adoptRoutes, getCollisionHash, getRouteId, getRoutePath, getRouteSegments, recursivelyFindFiles } from "./utils"
-import { InternalConfigRoute, RemixKissRoutesOptions, SegmentInfo } from "./types"
+import type { InternalConfigRoute, RemixKissRoutesOptions, SegmentInfo } from "./types"
 import path from "path"
 
 const defaultOptions: RemixKissRoutesOptions = {
@@ -23,20 +14,16 @@ const defaultOptions: RemixKissRoutesOptions = {
     indexFileName: '_index',
 }
 
-export type DefineRoutesFunction = (
-    callback: (route: DefineRouteFunction) => void,
-) => any
-
 const routeModuleExts = ['.js', '.jsx', '.ts', '.tsx', '.md', '.mdx']
 const serverRegex = /\.server\.(ts|tsx|js|jsx|md|mdx)$/
 
-export default function kissRoutes(defineRoutes: DefineRoutesFunction, userOptions?: RemixKissRoutesOptions): void {
+export default function kissRoutes(userOptions?: RemixKissRoutesOptions): RouteConfigEntry[] {
 
     const options = { ...defaultOptions, ...userOptions } as RemixKissRoutesOptions;
     const files = recursivelyFindFiles(path.join(options.app, options.routes))
-        .map(filePath => path.relative(options.app, filePath)) // make paths relative to app
-        .filter(filePath => filePath.match(serverRegex) === null) // remove server files
-        .filter(filePath => routeModuleExts.includes(path.extname(filePath))); // remove non-route files
+        .map((filePath: string) => path.relative(options.app, filePath)) // make paths relative to app
+        .filter((filePath: string) => filePath.match(serverRegex) === null) // remove server files
+        .filter((filePath: string) => routeModuleExts.includes(path.extname(filePath))); // remove non-route files
 
     const configRoutes = new Map<string, InternalConfigRoute>();
 
@@ -54,7 +41,7 @@ export default function kissRoutes(defineRoutes: DefineRoutesFunction, userOptio
 
         configRoutes.set(collisionHash, {
             path: isLayout ? undefined : getRoutePath(Array.from(routeSegments), options).replace(/^\//, ''),
-            index: isIndex,
+            index: !!isIndex,
             caseSensitive: options.caseSensitive,
             id: getRouteId(Array.from(routeSegments)),
             parentId: undefined,
@@ -68,8 +55,8 @@ export default function kissRoutes(defineRoutes: DefineRoutesFunction, userOptio
 
     const adopted = adoptRoutes(Array.from(configRoutes.values()), options);
 
-    const doDefineRoutes = (defineRoute: DefineRouteFunction, parentId?: string) => {
-        const parent = adopted.find(route => route.id === parentId) ?? {
+    const buildRoutes = (parentId?: string): RouteConfigEntry[] => {
+        const parent = adopted.find((route: InternalConfigRoute) => route.id === parentId) ?? {
             id: 'root',
             path: undefined,
             parentId: undefined,
@@ -78,21 +65,29 @@ export default function kissRoutes(defineRoutes: DefineRoutesFunction, userOptio
             isLayout: false,
         } as InternalConfigRoute;
 
-        const routes = adopted.filter(route => route.parentId === parent.id);
+        const routes = adopted.filter((route: InternalConfigRoute) => route.parentId === parent.id);
+        const routeObjects: RouteConfigEntry[] = [];
 
         for (const route of routes) {
             const relativePath = parent ? route?.path?.slice((parent?.path ?? '').length) : route.path ?? route.path;
+            const children = buildRoutes(route.id) as RouteConfigEntry[];
 
-            defineRoute(relativePath, route.file, {
+            const routeObject: RouteConfigEntry = {
+                path: relativePath,
+                file: route.file,
+                id: route.id,
                 caseSensitive: route.caseSensitive,
                 index: route.index,
-            }, () => {
-                doDefineRoutes(defineRoute, route.id);
-            })
-        }
-    }
+                ...(children.length > 0 && { children }),
+            };
 
-    return defineRoutes(doDefineRoutes)
+            routeObjects.push(routeObject);
+        }
+
+        return routeObjects;
+    };
+
+    return buildRoutes()
 }
 
 export { kissRoutes }

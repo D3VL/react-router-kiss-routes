@@ -1,5 +1,3 @@
-import { ConfigRoute } from "@remix-run/dev/dist/config/routes"
-
 export enum SegmentType {
     PLAIN = 'plain',
     PARAM = 'param',
@@ -44,7 +42,13 @@ export type RemixKissRoutesOptions = {
 }
 
 export type InternalConfigRoute = {
+    path?: string
+    index?: boolean
+    caseSensitive?: boolean
+    id: string
+    parentId?: string
+    file: string
     isLayout: boolean
     collisionHash: string
     segments: SegmentInfo[]
-} & ConfigRoute
+}
