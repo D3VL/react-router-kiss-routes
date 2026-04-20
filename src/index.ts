@@ -22,6 +22,7 @@ export default function kissRoutes(userOptions?: RemixKissRoutesOptions): RouteC
     const options = { ...defaultOptions, ...userOptions } as RemixKissRoutesOptions;
     const files = recursivelyFindFiles(path.join(options.app, options.routes))
         .map((filePath: string) => path.relative(options.app, filePath)) // make paths relative to app
+        .map((filePath: string) => filePath.split(path.sep).join(path.posix.sep)) // normalize to posix paths
         .filter((filePath: string) => filePath.match(serverRegex) === null) // remove server files
         .filter((filePath: string) => routeModuleExts.includes(path.extname(filePath))); // remove non-route files
 

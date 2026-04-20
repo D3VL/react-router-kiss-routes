@@ -90,7 +90,7 @@ export const getRouteSegments = (_path: string, options: RemixKissRoutesOptions)
         if (char === '*') throw new Error('Cannot use "*" in path ' + _path);
 
 
-        if (char === path.sep || (char === (options.delimiterCharacter ?? parserChar.DOT) && STATE !== parserState.IN_IGNORE)) {
+        if (char === path.posix.sep || (char === (options.delimiterCharacter ?? parserChar.DOT) && STATE !== parserState.IN_IGNORE)) {
             // this is a path separator, if we're still at the START state, then we can skip this 
             if (STATE === parserState.START) continue;
 
