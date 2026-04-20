@@ -74,7 +74,7 @@ export default function kissRoutes(userOptions?: RemixKissRoutesOptions): RouteC
 
             const routeObject: RouteConfigEntry = {
                 path: relativePath,
-                file: route.file,
+                file: route.file.replace(path.sep, path.posix.sep),
                 id: route.id,
                 caseSensitive: route.caseSensitive,
                 index: route.index,

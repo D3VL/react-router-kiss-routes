@@ -1,6 +1,6 @@
 {
     "name": "react-router-kiss-routes",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Build cleanly structured routes for React Router using folders.",
     "main": "dist/index.js",
     "files": [
