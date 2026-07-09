@@ -2,7 +2,7 @@
     "ts-node": {
         "compilerOptions": {
             "module": "commonjs",
-            "moduleResolution": "bundler"
+            "moduleResolution": "bundler",
         }
     },
     "compilerOptions": {
@@ -10,6 +10,9 @@
             "DOM",
             "DOM.Iterable",
             "ES2019"
+        ],
+        "types": [
+            "node"
         ],
         "esModuleInterop": true,
         "moduleResolution": "bundler",
@@ -27,5 +30,5 @@
     "include": [
         "src/**/*.ts",
         "src/**/*.tsx"
-    ]
+    ],
 }

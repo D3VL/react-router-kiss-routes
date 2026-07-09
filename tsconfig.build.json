@@ -1,8 +1,10 @@
 {
     "extends": "./tsconfig.json",
     "compilerOptions": {
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
         "noEmit": false,
-        "module": "es2022"
+        "declaration": true
     },
     "include": [
         "src/**/*"

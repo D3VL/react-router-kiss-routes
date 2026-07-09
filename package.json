@@ -1,6 +1,6 @@
 {
     "name": "react-router-kiss-routes",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "Build cleanly structured routes for React Router using folders.",
     "main": "dist/index.js",
     "files": [
@@ -29,7 +29,7 @@
     "license": "MIT",
     "devDependencies": {
         "@react-router/dev": "^7.12.0",
-        "@types/node": "^25.0.9",
+        "@types/node": "^25.9.5",
         "esbuild": "^0.27.2",
         "esbuild-register": "^3.6.0",
         "ts-node": "^10.9.2",
